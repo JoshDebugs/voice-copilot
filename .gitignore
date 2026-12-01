@@ -1,0 +1,18 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Recorded audio / personal conversation data must never be committed.
+*.wav
+/recordings/
+
+# Build output in every module, and Kotlin compiler caches.
+build/
+.kotlin/

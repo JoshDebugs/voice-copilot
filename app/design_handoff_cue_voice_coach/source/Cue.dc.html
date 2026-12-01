@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ui:'Hanken Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#ece9e3;font-family:var(--ui);-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+@keyframes cue-fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cue-bubble{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cue-blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes cue-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@keyframes cue-scale{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+@keyframes cue-pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes cue-core{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.2);opacity:1}}
+@keyframes cue-ringexp{0%{transform:scale(.5);opacity:.55}100%{transform:scale(2.1);opacity:0}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:34px 20px 64px;box-sizing:border-box;background:#ece9e3;color:#1a1a18;font-family:var(--ui)">
+  <template id="__bundler_thumbnail"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="22" fill="#0a0c0b"/><circle cx="50" cy="50" r="7" fill="#86efac"/><circle cx="50" cy="50" r="17" fill="none" stroke="#86efac" stroke-opacity="0.55" stroke-width="1.5"/><circle cx="50" cy="50" r="27" fill="none" stroke="#86efac" stroke-opacity="0.28" stroke-width="1.5"/></svg></template>
+  <div style="width:100%;max-width:780px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:24px;height:24px;border-radius:7px;background:#11130f;display:flex;align-items:center;justify-content:center">
+          <div style="width:9px;height:9px;border-radius:99px;background:#86efac"></div>
+        </div>
+        <span style="font-size:21px;font-weight:600;letter-spacing:-.01em">Cue</span>
+      </div>
+      <div style="font-size:13px;color:#6b6a63;margin-top:7px;max-width:380px;line-height:1.45">Press once at the start of a conversation. Cue listens live, transcribes both sides, and tells you the single best thing to say next.</div>
+    </div>
+    <div style="display:flex;gap:5px;background:#dedbd3;padding:5px;border-radius:13px;flex-shrink:0">
+      <sc-for list="{{ directions }}" as="d" hint-placeholder-count="3">
+        <button onClick="{{ d.onClick }}" style="{{ d.style }}" title="{{ d.desc }}">{{ d.name }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="width:100%;max-width:780px;display:flex;flex-wrap:wrap;gap:7px;margin-bottom:26px">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="6">
+      <button onClick="{{ c.onClick }}" style="{{ c.style }}">{{ c.label }}</button>
+    </sc-for>
+  </div>
+  <x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" dark="{{ true }}" hint-size="402px,874px">
+    <div style="position:absolute;inset:0;overflow:hidden;background: {{ t.bg }};--accent: {{ t.accent }};--ink: {{ t.ink }};--text: {{ t.text }};--muted: {{ t.muted }};--faint: {{ t.faint }};--surface: {{ t.surface }};--border: {{ t.border }};--glow: {{ t.glow }};--coachbg: {{ t.coachbg }};font-family:var(--ui)">
+      <canvas ref="{{ setCanvas }}" style="position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none"></canvas>
+      <div style="position:absolute;left:50%;top:38%;width:340px;height:340px;margin-left:-170px;margin-top:-170px;border-radius:50%;background:radial-gradient(circle, var(--glow,rgba(134,239,172,.42)) 0%, transparent 68%);z-index:0;animation:cue-scale 5.5s ease-in-out infinite;pointer-events:none"></div>
+
+      <sc-if value="{{ isOnboarding }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Onboarding" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:84px 26px 40px;box-sizing:border-box">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+            <div style="position:relative;width:94px;height:184px;border-radius:22px;border:1.5px solid var(--border,rgba(255,255,255,.1));background:var(--surface,rgba(255,255,255,.05));margin-bottom:38px">
+              <div style="position:absolute;right:-2px;top:50px;width:4px;height:42px;border-radius:0 4px 4px 0;background:var(--accent,#86efac)"></div>
+              <div style="position:absolute;right:0;top:71px;width:48px;height:48px;margin-right:-24px;margin-top:-24px;border-radius:50%;border:1.5px solid var(--accent,#86efac);animation:cue-ringexp 2.2s ease-out infinite"></div>
+            </div>
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#86efac);margin-bottom:14px">Set up · Step 1</div>
+            <div style="font-size:29px;font-weight:600;color:var(--text,#fff);line-height:1.12;letter-spacing:-.01em;max-width:280px">It listens.<br>You just talk.</div>
+            <div style="font-size:15.5px;color:var(--muted,rgba(255,255,255,.56));line-height:1.5;margin-top:16px;max-width:298px">Hold your side button at the start of any conversation. Cue follows along live and quietly tells you the one thing to say next.</div>
+            <div style="display:flex;gap:10px;margin-top:30px">
+              <button onClick="{{ pickSide }}" style="{{ mapSideStyle }}">Side button</button>
+              <button onClick="{{ pickAction }}" style="{{ mapActionStyle }}">Action button</button>
+            </div>
+          </div>
+          <button onClick="{{ goReady }}" style="width:100%;height:54px;border:none;border-radius:16px;background:var(--accent,#86efac);color:var(--ink,#06210f);font-size:16px;font-weight:600;cursor:pointer">I'm ready</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isIdle }}" hint-placeholder-val="{{ true }}">
+        <div data-screen-label="Idle" onClick="{{ press }}" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 26px 44px;box-sizing:border-box;cursor:pointer">
+          <div style="position:relative;width:90px;height:90px;margin-bottom:30px">
+            <div style="position:absolute;left:50%;top:50%;width:62px;height:62px;margin-left:-31px;margin-top:-31px;border-radius:50%;border:1px solid var(--accent,#86efac);opacity:.5;animation:cue-ringexp 2.6s ease-out infinite"></div>
+            <div style="position:absolute;left:50%;top:50%;width:62px;height:62px;margin-left:-31px;margin-top:-31px;border-radius:50%;border:1px solid var(--accent,#86efac);opacity:.5;animation:cue-ringexp 2.6s ease-out infinite;animation-delay:1.3s"></div>
+            <div style="position:absolute;left:50%;top:50%;width:18px;height:18px;margin-left:-9px;margin-top:-9px;border-radius:50%;background:var(--accent,#86efac);animation:cue-core 3s ease-in-out infinite"></div>
+          </div>
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--faint,rgba(255,255,255,.34))">Ready to listen</div>
+          <div style="font-size:22px;font-weight:400;color:var(--text,#fff);line-height:1.35;text-align:center;margin-top:14px;max-width:258px">Press your side button to start. Cue listens in and tells you what to say next.</div>
+          <sc-if value="{{ sideHintOn }}" hint-placeholder-val="{{ true }}">
+            <div style="position:absolute;right:0;top:50%;margin-top:-28px;display:flex;align-items:center;gap:8px;z-index:3">
+              <span style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint,rgba(255,255,255,.34))">hold</span>
+              <div style="width:4px;height:56px;border-radius:4px 0 0 4px;background:var(--accent,#86efac);animation:cue-pulse 2.4s ease-in-out infinite"></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isLive }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Live" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:66px 26px 40px;box-sizing:border-box">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="width:9px;height:9px;border-radius:50%;background:#ff5a52;animation:cue-pulse 1.1s ease-in-out infinite"></div>
+              <span style="font-family:var(--mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted,rgba(255,255,255,.56))">Live · {{ timer }}</span>
+            </div>
+            <button onClick="{{ stop }}" style="display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1px solid var(--border,rgba(255,255,255,.1));background:transparent;color:var(--text,#fff);font-size:13px;font-weight:600;cursor:pointer"><span style="width:9px;height:9px;border-radius:2px;background:#ff5a52"></span>Stop</button>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+            <div style="display:flex;align-items:flex-end;gap:5px;height:22px;margin-bottom:30px">
+              <div style="width:4px;height:10px;border-radius:99px;background:var(--accent,#86efac);animation:cue-dot 1s ease-in-out infinite"></div>
+              <div style="width:4px;height:18px;border-radius:99px;background:var(--accent,#86efac);animation:cue-dot 1s ease-in-out infinite;animation-delay:.15s"></div>
+              <div style="width:4px;height:14px;border-radius:99px;background:var(--accent,#86efac);animation:cue-dot 1s ease-in-out infinite;animation-delay:.3s"></div>
+              <div style="width:4px;height:20px;border-radius:99px;background:var(--accent,#86efac);animation:cue-dot 1s ease-in-out infinite;animation-delay:.45s"></div>
+            </div>
+            <div style="{{ cueStyle }}">
+              <div style="font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#86efac);margin-bottom:16px">{{ coach.label }}</div>
+              <div style="font-size:27px;font-weight:600;color:var(--text,#fff);line-height:1.24;letter-spacing:-.015em">{{ coach.text }}</div>
+              <div style="font-size:14px;color:var(--muted,rgba(255,255,255,.56));line-height:1.5;margin-top:18px;max-width:280px;margin-left:auto;margin-right:auto">{{ coach.why }}</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--faint,rgba(255,255,255,.34))">listening to your conversation · speak naturally</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isRecap }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Recap" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:74px 0 40px;box-sizing:border-box">
+          <div style="padding:0 26px">
+            <div style="font-family:var(--mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent,#86efac);margin-bottom:8px">Session recap</div>
+            <div style="font-size:30px;font-weight:600;color:var(--text,#fff);letter-spacing:-.015em;line-height:1.1">That went well.</div>
+            <div style="font-size:13.5px;color:var(--faint,rgba(255,255,255,.34));margin-top:8px;font-family:var(--mono)">Check-in with Dana · {{ timer }} · {{ cueCount }} cues</div>
+          </div>
+          <div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint,rgba(255,255,255,.34));padding:26px 26px 10px">Cues Cue gave you</div>
+          <div style="flex:1;overflow:auto;padding:0 22px;display:flex;flex-direction:column;gap:9px">
+            <sc-for list="{{ recapCues }}" as="r" hint-placeholder-count="4">
+              <div style="padding:13px 16px;border-radius:15px;border:1px solid var(--border,rgba(255,255,255,.1));background:var(--surface,rgba(255,255,255,.05))">
+                <div style="font-family:var(--mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent,#86efac);margin-bottom:5px">{{ r.label }}</div>
+                <div style="font-size:14.5px;color:var(--text,#fff);line-height:1.4">{{ r.text }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <button onClick="{{ goReady }}" style="margin:16px 22px 0;height:54px;border:none;border-radius:16px;background:var(--accent,#86efac);color:var(--ink,#06210f);font-size:16px;font-weight:600;cursor:pointer">Done</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="History" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:70px 0 30px;box-sizing:border-box">
+          <div style="padding:0 26px;font-size:28px;font-weight:600;color:var(--text,#fff);letter-spacing:-.01em">Conversations</div>
+          <div style="padding:0 26px;font-size:13px;color:var(--faint,rgba(255,255,255,.34));margin-top:4px;margin-bottom:18px">Every session Cue coached, with its cues saved.</div>
+          <div style="flex:1;overflow:auto;padding:0 18px;display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ history }}" as="h" hint-placeholder-count="5">
+              <button onClick="{{ openThread }}" style="display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--border,rgba(255,255,255,.1));background:var(--surface,rgba(255,255,255,.05));cursor:pointer">
+                <div style="width:8px;height:8px;border-radius:50%;background:var(--accent,#86efac);flex-shrink:0"></div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:15.5px;font-weight:500;color:var(--text,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.title }}</div>
+                  <div style="font-family:var(--mono);font-size:11px;color:var(--faint,rgba(255,255,255,.34));margin-top:3px">{{ h.meta }}</div>
+                </div>
+                <span style="color:var(--faint,rgba(255,255,255,.34));font-size:18px">›</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Settings" style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;padding:70px 0 30px;box-sizing:border-box">
+          <div style="padding:0 26px;font-size:28px;font-weight:600;color:var(--text,#fff);letter-spacing:-.01em;margin-bottom:18px">Settings</div>
+          <div style="flex:1;overflow:auto;padding:0 22px;display:flex;flex-direction:column;gap:22px">
+            <div>
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint,rgba(255,255,255,.34));padding:0 6px 8px">Hardware</div>
+              <div style="border-radius:18px;border:1px solid var(--border,rgba(255,255,255,.1));background:var(--surface,rgba(255,255,255,.05));overflow:hidden">
+                <div style="display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Activation</span>
+                  <span style="font-size:14px;color:var(--muted,rgba(255,255,255,.56))">Side button</span>
+                </div>
+                <div style="display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Press style</span>
+                  <span style="font-size:14px;color:var(--muted,rgba(255,255,255,.56))">Hold to talk</span>
+                </div>
+                <div style="display:flex;align-items:center;padding:15px 16px">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Haptic feedback</span>
+                  <div onClick="{{ toggleHaptics }}" style="{{ togHaptics.track }}"><div style="{{ togHaptics.knob }}"></div></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint,rgba(255,255,255,.34));padding:0 6px 8px">Coaching</div>
+              <div style="border-radius:18px;border:1px solid var(--border,rgba(255,255,255,.1));background:var(--surface,rgba(255,255,255,.05));overflow:hidden">
+                <div style="display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Coaching style</span>
+                  <span style="font-size:14px;color:var(--muted,rgba(255,255,255,.56))">Direct</span>
+                </div>
+                <div style="display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Whisper in earbuds</span>
+                  <div onClick="{{ toggleAloud }}" style="{{ togAloud.track }}"><div style="{{ togAloud.knob }}"></div></div>
+                </div>
+                <div style="display:flex;align-items:center;padding:15px 16px">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">One cue at a time</span>
+                  <div onClick="{{ toggleOneStep }}" style="{{ togOneStep.track }}"><div style="{{ togOneStep.knob }}"></div></div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div style="font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint,rgba(255,255,255,.34));padding:0 6px 8px">General</div>
+              <div style="border-radius:18px;border:1px solid var(--border,rgba(255,255,255,.1));background:var(--surface,rgba(255,255,255,.05));overflow:hidden">
+                <div style="display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Language</span>
+                  <span style="font-size:14px;color:var(--muted,rgba(255,255,255,.56))">English (US)</span>
+                </div>
+                <div style="display:flex;align-items:center;padding:15px 16px;border-bottom:1px solid var(--border,rgba(255,255,255,.1))">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">Privacy & on-device mode</span>
+                  <span style="color:var(--faint,rgba(255,255,255,.34));font-size:18px">›</span>
+                </div>
+                <div style="display:flex;align-items:center;padding:15px 16px">
+                  <span style="flex:1;font-size:15.5px;color:var(--text,#fff)">About Cue</span>
+                  <span style="color:var(--faint,rgba(255,255,255,.34));font-size:18px">›</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+  </x-import>
+  <div style="font-size:12px;color:#8a897f;margin-top:18px;font-family:var(--mono);letter-spacing:.02em">tap the glow to start a live session · tap a chip to jump to any screen</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:402,&quot;height&quot;:1000},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#86efac&quot;,&quot;options&quot;:[&quot;#86efac&quot;,&quot;#7be0c4&quot;,&quot;#a9ef7a&quot;,&quot;#e8ebe6&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;particleDensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:1,&quot;min&quot;:0.4,&quot;max&quot;:1.6,&quot;step&quot;:0.1,&quot;unit&quot;:&quot;x&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Look&quot;},&quot;showSideHint&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state = { direction:'A', screen:'idle', coach:null, coachIdx:0, cueVisible:true, sessSecs:0, mapTo:'side', settings:{ haptics:true, aloud:true, oneStep:true } };
+    this.setCanvas = this.setCanvas.bind(this);
+  }
+
+  THEMES = {
+    A:{bg:'#0a0c0b',accent:'#86efac',ink:'#06210f',text:'rgba(255,255,255,.94)',muted:'rgba(255,255,255,.56)',faint:'rgba(255,255,255,.34)',surface:'rgba(255,255,255,.05)',border:'rgba(255,255,255,.10)',glow:'rgba(134,239,172,.42)',coachbg:'rgba(134,239,172,.08)'},
+    B:{bg:'#0a0a0b',accent:'#86efac',ink:'#06210f',text:'rgba(255,255,255,.97)',muted:'rgba(255,255,255,.5)',faint:'rgba(255,255,255,.28)',surface:'rgba(255,255,255,.028)',border:'rgba(255,255,255,.08)',glow:'rgba(255,255,255,.10)',coachbg:'rgba(255,255,255,.05)'},
+    C:{bg:'#060a09',accent:'#7df0b4',ink:'#04130c',text:'rgba(255,255,255,.95)',muted:'rgba(255,255,255,.6)',faint:'rgba(255,255,255,.36)',surface:'rgba(255,255,255,.07)',border:'rgba(255,255,255,.14)',glow:'rgba(124,240,180,.6)',coachbg:'rgba(124,240,180,.11)'}
+  };
+  PCFG = {
+    A:{color:'rgba(134,239,172,A)',count:62,size:1.7,alpha:0.6},
+    B:{color:'rgba(236,238,236,A)',count:44,size:1.2,alpha:0.5},
+    C:{color:'rgba(120,240,180,A)',count:84,size:2.1,alpha:0.62}
+  };
+  CUES = [
+    {label:'Open strong', text:'“Let’s start with the billing redesign — it cut churn 12%.”', why:'Lead with a number, not the ask.'},
+    {label:'Make the ask', text:'“Given that, I’d like to move my salary to $145k.”', why:'They just agreed you’re valuable — ask now.'},
+    {label:'Hold the silence', text:'Say nothing. Let them respond first.', why:'Whoever speaks first usually concedes.'},
+    {label:'Lock the next step', text:'“Can we agree to revisit this by Friday?”', why:'Leave with a commitment, not a maybe.'}
+  ];
+  HISTORY = [
+    {title:'Salary check-in with Dana', meta:'just now · 4 cues'},
+    {title:'First call with a new client', meta:'today, 11:30 · 7 cues'},
+    {title:'Hard feedback for Sam', meta:'yesterday · 5 cues'},
+    {title:'Landlord about the deposit', meta:'Mon · 3 cues'},
+    {title:'Reconnecting with an old friend', meta:'Sun · 6 cues'},
+    {title:'Pitch to the design team', meta:'last week · 9 cues'}
+  ];
+
+  componentWillUnmount(){ this._clear(); if(this._raf) cancelAnimationFrame(this._raf); if(this._onResize) window.removeEventListener('resize', this._onResize); }
+  componentDidUpdate(prevProps){
+    if(prevProps && prevProps.particleDensity !== this.props.particleDensity && this._remake) this._remake();
+  }
+
+  _clear(){ clearInterval(this._iv); clearTimeout(this._to); clearInterval(this._timer); }
+
+  setCanvas(el){ if(el && el !== this.canvas){ this.canvas = el; this._startParticles(); } }
+
+  setDir(d){ this.setState({direction:d}, ()=>{ if(this._remake) this._remake(); }); }
+
+  goScreen(s){
+    this._clear();
+    if(s==='live'){
+      this.setState({screen:'live', sessSecs:72, coachIdx:1, coach:this.CUES[1], cueVisible:true});
+    } else {
+      this.setState({screen:s});
+    }
+  }
+
+  press(){ if(this.state.screen==='live') return; this.startSession(); }
+
+  startSession(){
+    this._clear();
+    this.setState({screen:'live', sessSecs:0, coachIdx:0, coach:null, cueVisible:true});
+    this._timer = setInterval(()=>this.setState(s=>({sessSecs:s.sessSecs+1})), 1000);
+    this._to = setTimeout(()=>this._showCue(0), 600);
+  }
+
+  _showCue(i){
+    if(i >= this.CUES.length) return;
+    this.setState({coachIdx:i, coach:this.CUES[i], cueVisible:false});
+    this._to = setTimeout(()=>{
+      this.setState({cueVisible:true});
+      this._to = setTimeout(()=>this._showCue(i+1), 3700);
+    }, 60);
+  }
+
+  stop(){ this._clear(); this.setState({screen:'recap'}); }
+  toggle(k){ this.setState({settings:{...this.state.settings,[k]:!this.state.settings[k]}}); }
+
+  _startParticles(){
+    if(this._raf) return;
+    const cv = this.canvas; if(!cv) return;
+    const ctx = cv.getContext('2d');
+    const DPR = Math.min(2, window.devicePixelRatio||1);
+    let W=0, H=0;
+    const fit = ()=>{ const r=cv.getBoundingClientRect(); W=r.width||402; H=r.height||844; cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0); };
+    fit();
+    const cfgOf = ()=> this.PCFG[this.state.direction] || this.PCFG.A;
+    let parts = [];
+    const make = ()=>{ const c=cfgOf(); const dens=this.props.particleDensity||1; const n=Math.round(c.count*dens); parts=[]; for(let i=0;i<n;i++){ parts.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*6.283,sp:0.15+Math.random()*0.5,r:c.size*(0.5+Math.random()*0.9),tw:Math.random()*6.283}); } };
+    make();
+    this._remake = ()=>{ fit(); make(); };
+    this._energy = 0.3;
+    const eMap = {idle:0.34, live:0.7, recap:0.14, onboarding:0.42, history:0.1, settings:0.08};
+    const loop = ()=>{
+      const c = cfgOf();
+      const target = eMap[this.state.screen]!=null ? eMap[this.state.screen] : 0.2;
+      this._energy += (target - this._energy)*0.05;
+      const E = this._energy;
+      ctx.clearRect(0,0,W,H);
+      for(const p of parts){
+        p.tw += 0.02;
+        const ang = p.a + Math.sin(p.tw)*0.6;
+        const sp = p.sp*(0.25 + E*1.7);
+        p.x += Math.cos(ang)*sp; p.y += Math.sin(ang)*sp;
+        if(p.x<-12) p.x=W+12; else if(p.x>W+12) p.x=-12;
+        if(p.y<-12) p.y=H+12; else if(p.y>H+12) p.y=-12;
+        const tw = 0.55 + 0.45*Math.sin(p.tw*2.0);
+        const alpha = c.alpha*tw*(0.45 + E*0.75);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r*(0.8 + E*0.7), 0, 6.2832);
+        ctx.fillStyle = c.color.replace('A', alpha.toFixed(3));
+        ctx.fill();
+      }
+      this._raf = requestAnimationFrame(loop);
+    };
+    this._raf = requestAnimationFrame(loop);
+    this._onResize = ()=>fit();
+    window.addEventListener('resize', this._onResize);
+  }
+
+  renderVals(){
+    const base = this.THEMES[this.state.direction] || this.THEMES.A;
+    const accent = this.props.accentColor || base.accent;
+    const t = { bg:base.bg, accent, ink:base.ink, text:base.text, muted:base.muted, faint:base.faint, surface:base.surface, border:base.border, glow:base.glow, coachbg:base.coachbg };
+    const sc = this.state.screen;
+
+    const segBase = {padding:'8px 14px',borderRadius:'9px',border:'none',cursor:'pointer',transition:'all .15s',fontSize:'12.5px',fontWeight:600};
+    const directions = [['A','Aurora','soft & ambient'],['B','Mono','austere & typographic'],['C','Halo','glassy & deep']].map(([id,name,desc])=>{
+      const active = this.state.direction===id;
+      return { id, name, desc, onClick:()=>this.setDir(id),
+        style: active ? {...segBase, background:'#fff', color:'#11130f', boxShadow:'0 1px 3px rgba(0,0,0,.12)'} : {...segBase, background:'transparent', color:'#6b6a63'} };
+    });
+
+    const chipBase = {padding:'7px 13px',borderRadius:'99px',fontSize:'12.5px',fontWeight:500,cursor:'pointer',transition:'all .15s'};
+    const chips = [['onboarding','Onboarding'],['idle','Idle'],['live','Live coaching'],['recap','Recap'],['history','History'],['settings','Settings']].map(([id,label])=>{
+      const active = sc===id;
+      return { id, label, onClick:()=>this.goScreen(id),
+        style: active ? {...chipBase, background:'#11130f', color:'#fff', border:'1px solid #11130f'} : {...chipBase, background:'#fff', color:'#56554e', border:'1px solid #d8d5cd'} };
+    });
+
+    const mapBtn = (on)=>({padding:'11px 18px',borderRadius:'12px',fontSize:'14px',fontWeight:600,cursor:'pointer',
+      border: on?'1.5px solid var(--accent,#86efac)':'1px solid var(--border,rgba(255,255,255,.1))',
+      background: on?'rgba(134,239,172,.12)':'transparent',
+      color: on?'var(--accent,#86efac)':'var(--muted,rgba(255,255,255,.56))'});
+
+    const tog = (on)=>({
+      track:{ width:'46px', height:'28px', borderRadius:'99px', background: on?'var(--accent,#86efac)':'rgba(255,255,255,.16)', position:'relative', transition:'background .2s', cursor:'pointer', flexShrink:0 },
+      knob:{ position:'absolute', top:'3px', left: on?'21px':'3px', width:'22px', height:'22px', borderRadius:'99px', background: on?'var(--ink,#06210f)':'#fff', transition:'left .2s' }
+    });
+
+    const mm = Math.floor(this.state.sessSecs/60), ss = this.state.sessSecs%60;
+    const timer = mm + ':' + String(ss).padStart(2,'0');
+    const vis = this.state.cueVisible;
+    const cueStyle = { textAlign:'center', maxWidth:'320px', transition:'opacity .45s ease, transform .45s ease', opacity: vis?1:0, transform: vis?'none':'translateY(12px)' };
+    const recapCues = this.CUES.map(s=>({label:s.label, text:s.text}));
+
+    return {
+      t,
+      directions, chips,
+      setCanvas: this.setCanvas,
+      isOnboarding: sc==='onboarding', isIdle: sc==='idle', isLive: sc==='live',
+      isRecap: sc==='recap', isHistory: sc==='history', isSettings: sc==='settings',
+      sideHintOn: this.props.showSideHint !== false,
+      press: ()=>this.press(),
+      stop: ()=>this.stop(),
+      timer, cueStyle,
+      hasCoach: !!this.state.coach, coach: this.state.coach || {label:'',text:'',why:''},
+      recapCues, cueCount: recapCues.length,
+      history: this.HISTORY,
+      openThread: ()=>this.goScreen('recap'),
+      mapSideStyle: mapBtn(this.state.mapTo==='side'),
+      mapActionStyle: mapBtn(this.state.mapTo==='action'),
+      pickSide: ()=>this.setState({mapTo:'side'}),
+      pickAction: ()=>this.setState({mapTo:'action'}),
+      goReady: ()=>{ this._clear(); this.setState({screen:'idle'}); },
+      togHaptics: tog(this.state.settings.haptics),
+      togAloud: tog(this.state.settings.aloud),
+      togOneStep: tog(this.state.settings.oneStep),
+      toggleHaptics: ()=>this.toggle('haptics'),
+      toggleAloud: ()=>this.toggle('aloud'),
+      toggleOneStep: ()=>this.toggle('oneStep')
+    };
+  }
+}
+</script>
+</body>
+</html>

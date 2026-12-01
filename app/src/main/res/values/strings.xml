@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Voice Copilot</string>
+
+    <!-- Recording notification -->
+    <string name="recording_channel_name">Recording</string>
+    <string name="recording_channel_description">Shows when Voice Copilot is actively recording.</string>
+    <string name="recording_notification_title">Recording in progress</string>
+    <string name="recording_notification_text">Voice Copilot is listening. Tap to return.</string>
+    <string name="recording_notification_stop">Stop</string>
+</resources>
